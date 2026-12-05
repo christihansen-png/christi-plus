@@ -1,4 +1,4 @@
-import { Movie } from "./types";
+import { Movie, MovieDetails } from "./types";
 
 async function fetchFromTMDB(url: URL) {
   url.searchParams.set("include_adult", "false");
@@ -41,4 +41,23 @@ export async function getDiscoverMovies(genreId: string) {
   url.searchParams.set("with_genres", genreId);
   url.searchParams.set("sort_by", "popularity.desc");
   return fetchFromTMDB(url);
+}
+
+export async function getMovieDetails(id: string) {
+  if (!/^\d+$/.test(id)) return null;
+
+  const url = new URL(`https://api.themoviedb.org/3/movie/${id}`);
+  url.searchParams.set("language", "en-US");
+  url.searchParams.set("append_to_response", "videos,credits,recommendations");
+
+  const res = await fetch(url.toString(), {
+    headers: {
+      accept: "application/json",
+      Authorization: `Bearer ${process.env.TMDB_API_KEY}`,
+    },
+    next: { revalidate: 60 * 60 * 24 },
+  });
+
+  if (!res.ok) return null;
+  return (await res.json()) as MovieDetails;
 }

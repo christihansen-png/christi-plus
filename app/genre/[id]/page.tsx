@@ -15,9 +15,9 @@ export default async function GenrePage({ params, searchParams }: Props) {
     <main className="pt-28 px-5 pb-10">
       <h1 className="text-3xl font-bold mb-6">{name ?? "Movies"}</h1>
 
-      <div className="flex flex-wrap gap-6">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-x-4 gap-y-6 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
         {movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
+          <MovieCard key={movie.id} movie={movie} fluid />
         ))}
       </div>
     </main>

@@ -13,17 +13,17 @@ const tiles = [
 
 function GalaxyTiles() {
   return (
-    <section className="grid grid-cols-2 md:grid-cols-5 gap-4 px-5 mb-10">
+    <section className="grid grid-cols-2 sm:grid-cols-5 auto-rows-fr gap-4 px-5 mb-10">
       {tiles.map((tile) => {
         const Icon = tile.icon;
         return (
-          <Link href={`/genre/${tile.genreId}?name=${tile.name}`}
+          <Link href={`/genre/${tile.genreId}?name=${encodeURIComponent(tile.name)}`}
             key={tile.genreId}
-            className="aspect-video flex flex-col items-center justify-center text-center p-3 rounded-xl border border-glam-purple bg-[#221a4a] hover:scale-105 hover:border-glam-pink transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-glam-gold focus-visible:ring-offset-4 focus-visible:ring-offset-glam-space"
+            className="h-full min-h-[130px] last:col-span-2 sm:last:col-span-1 flex flex-col items-center justify-center text-center p-3 rounded-xl border border-glam-purple bg-[#221a4a] hover:scale-105 hover:border-glam-pink transition duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-glam-gold focus-visible:ring-offset-4 focus-visible:ring-offset-glam-space"
           >
             <Icon className="w-8 h-8 text-glam-pink mb-2" />
-            <h3 className="font-bold text-sm md:text-base">{tile.name}</h3>
-            <p className="text-xs text-glam-gold">{tile.tagline}</p>
+            <h3 className="font-bold text-sm lg:text-base">{tile.name}</h3>
+            <p className="mt-1 text-xs text-glam-gold">{tile.tagline}</p>
           </Link>
         );
       })}
