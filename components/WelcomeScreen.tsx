@@ -288,6 +288,16 @@ export default function WelcomeScreen() {
           opacity={measured ? 1 : 0}
           className={twinkling ? "plus-twinkle" : ""}
           filter={twinkling ? "url(#plus-glow)" : undefined}
+          // Grow from the middle of the "+" itself. Phones (Safari) get confused
+          // by "fill-box" on text, so we give the exact center point instead.
+          style={
+            twinkling && plusRef.current
+              ? {
+                  transformBox: "view-box",
+                  transformOrigin: `${plusX + plusRef.current.getComputedTextLength() / 2}px ${BASELINE - PLUS_SIZE * 0.36}px`,
+                }
+              : undefined
+          }
         >
           +
         </text>

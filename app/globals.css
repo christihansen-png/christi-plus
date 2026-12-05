@@ -112,8 +112,6 @@
 }
 
 .plus-twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: plus-twinkle 0.9s ease-out;
 }
 
