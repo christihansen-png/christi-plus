@@ -16,6 +16,15 @@ const PLUS_SIZE = 120;
 const GAP = 12;
 const FLIGHT_MS = 5500;
 
+// A long, thin 4-point star (the "shiny" kind) drawn right at (x, y)
+function starPath(x: number, y: number, size: number) {
+  const n = size * 0.16;
+  const w = size * 0.7;
+  return `M ${x} ${y - size} L ${x + n} ${y - n} L ${x + w} ${y} L ${x + n} ${y + n} L ${x} ${y + size} L ${x - n} ${y + n} L ${x - w} ${y} L ${x - n} ${y - n} Z`;
+}
+
+const DUST_COLORS = ["#ffffff", "#ffffff", "#FFF6D5", "#F2C94C", "#EEA0BC", "#9DCD96"];
+
 function easeInOutSine(t: number) {
   return -(Math.cos(Math.PI * t) - 1) / 2;
 }
@@ -25,6 +34,7 @@ export default function WelcomeScreen() {
   const plusRef = useRef<SVGTextElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const flyerRef = useRef<SVGGElement>(null);
+  const dustRef = useRef<SVGGElement>(null);
   const frameRef = useRef<number | null>(null);
   const logoRef = useRef<SVGSVGElement>(null);
   const signUpRef = useRef<HTMLDivElement>(null);
@@ -111,6 +121,32 @@ export default function WelcomeScreen() {
 
     let startTime: number | null = null;
     let lastX = path.getPointAtLength(0).x;
+    let frameCount = 0;
+
+    // Fairy dust: drops a tiny twinkling speck behind the butterfly,
+    // which drifts down, shrinks and fades, then removes itself
+    function sprinkleDust(x: number, y: number) {
+      const dust = dustRef.current;
+      if (!dust) return;
+      const ns = "http://www.w3.org/2000/svg";
+      const dx = x + (Math.random() - 0.5) * 16;
+      const dy = y + 8 + (Math.random() - 0.5) * 12;
+      const color = DUST_COLORS[Math.floor(Math.random() * DUST_COLORS.length)];
+      const isStar = frameCount % 4 === 0;
+      const speck = document.createElementNS(ns, isStar ? "path" : "circle");
+      if (isStar) {
+        speck.setAttribute("d", starPath(dx, dy, Math.random() * 4 + 4));
+      } else {
+        speck.setAttribute("cx", String(dx));
+        speck.setAttribute("cy", String(dy));
+        speck.setAttribute("r", String(Math.random() * 1.6 + 0.8));
+      }
+      speck.setAttribute("fill", color);
+      speck.setAttribute("class", "fairy-dust");
+      (speck as SVGElement).style.animationDuration = `${Math.random() * 0.7 + 0.9}s`;
+      speck.addEventListener("animationend", () => speck.remove());
+      dust.appendChild(speck);
+    }
 
     function step(now: number) {
       if (startTime === null) startTime = now;
@@ -119,6 +155,8 @@ export default function WelcomeScreen() {
       const tilt = Math.max(-20, Math.min(20, (point.x - lastX) * 4));
       lastX = point.x;
       flyer!.setAttribute("transform", `translate(${point.x} ${point.y}) rotate(${tilt})`);
+      frameCount++;
+      if (progress > 0.03) sprinkleDust(point.x, point.y);
 
       if (progress < 1) {
         frameRef.current = requestAnimationFrame(step);
@@ -142,18 +180,18 @@ export default function WelcomeScreen() {
     const logoX = logo.left + logo.width / 2;
     const logoY = logo.top + logo.height * 0.5;
 
-    function varsFor(el: HTMLDivElement | null, outward: number): ShipVars {
+    function varsFor(el: HTMLDivElement | null, outward: number, isRocket = false): ShipVars {
       if (!el) return {};
       const box = el.getBoundingClientRect();
       const fromX = logoX - (box.left + box.width / 2);
       const fromY = logoY - (box.top + box.height / 2);
-      return shipPath(fromX, fromY, outward);
+      return isRocket ? rocketPath(fromX, fromY) : shipPath(fromX, fromY, outward);
     }
 
     setLaunch({
       signUp: varsFor(signUpRef.current, -220),
       signIn: varsFor(signInRef.current, 220),
-      rocket: varsFor(rocketRef.current, 0),
+      rocket: varsFor(rocketRef.current, 0, true),
     });
   }, [phase]);
 
@@ -218,6 +256,13 @@ export default function WelcomeScreen() {
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+          <filter id="sparkle-glow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
         <text
@@ -247,30 +292,35 @@ export default function WelcomeScreen() {
           +
         </text>
 
-        {/* Sparkles that pop when the butterfly lands */}
-        {twinkling && plusRef.current && (
-          <g aria-hidden="true">
-            {[
-              [-34, -70],
-              [44, -58],
-              [-40, 10],
-              [50, 6],
-            ].map(([dx, dy], i) => {
-              const px = plusX + plusRef.current!.getComputedTextLength() / 2;
-              const py = BASELINE - PLUS_SIZE * 0.35;
-              return (
+        {/* Shiny white sparkles when the butterfly lands */}
+        {twinkling && plusRef.current && (() => {
+          const px = plusX + plusRef.current!.getComputedTextLength() / 2;
+          const py = BASELINE - PLUS_SIZE * 0.36;
+          const burst = [
+            [-46, -78, 13], [52, -66, 11], [-58, -14, 9], [62, 2, 13],
+            [-26, 40, 8], [30, 44, 10], [6, -104, 8], [82, -36, 7],
+          ];
+          return (
+            <g aria-hidden="true" filter="url(#sparkle-glow)">
+              <circle className="plus-flash" cx={px} cy={py} r={PLUS_SIZE * 0.42} fill="#ffffff" />
+              {burst.map(([dx, dy, size], i) => (
                 <path
                   key={i}
                   className="sparkle"
-                  style={{ animationDelay: `${i * 0.12}s` }}
-                  transform={`translate(${px + dx} ${py + dy})`}
-                  d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z"
-                  fill="#F2C94C"
+                  style={{ animationDelay: `${i * 0.08}s` }}
+                  d={starPath(px + dx, py + dy, size)}
+                  fill="#ffffff"
                 />
-              );
-            })}
-          </g>
-        )}
+              ))}
+              {/* Two little glints that keep shining on the + */}
+              <path className="glint" d={starPath(px + 22, py - 30, 7)} fill="#ffffff" />
+              <path className="glint" style={{ animationDelay: "1.1s" }} d={starPath(px - 20, py + 18, 5)} fill="#ffffff" />
+            </g>
+          );
+        })()}
+
+        {/* Fairy dust trail */}
+        <g ref={dustRef} aria-hidden="true" filter="url(#sparkle-glow)" />
 
         {/* The invisible road the butterfly follows */}
         <path ref={pathRef} d={flightPath} fill="none" stroke="none" />
@@ -295,22 +345,28 @@ export default function WelcomeScreen() {
       >
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
           <div ref={signUpRef} className={launch ? "ship-curve" : ""} style={launch?.signUp as React.CSSProperties}>
-            <SaucerLink href="/signup" label="Sign up" color="#EEA0BC" />
+            <div className={launch ? "ship-wobble" : ""}>
+              <SaucerLink href="/signup" label="Sign up" color="#EEA0BC" />
+            </div>
           </div>
           <div
             ref={signInRef}
             className={launch ? "ship-curve" : ""}
             style={{ ...launch?.signIn, animationDelay: "0.2s" } as React.CSSProperties}
           >
-            <SaucerLink href="/signin" label="Sign in" color="#9DCD96" />
+            <div className={launch ? "ship-wobble" : ""} style={{ animationDelay: "0.2s" }}>
+              <SaucerLink href="/signin" label="Sign in" color="#9DCD96" />
+            </div>
           </div>
         </div>
         <div
           ref={rocketRef}
-          className={launch ? "ship-straight" : ""}
+          className={launch ? "ship-rocket" : ""}
           style={{ ...launch?.rocket, animationDelay: "0.6s" } as React.CSSProperties}
         >
-          <RocketLink href="/browse" label="Guest" />
+          <div className={launch ? "rocket-wobble" : ""} style={{ animationDelay: "0.6s" }}>
+            <RocketLink href="/browse" label="Guest" />
+          </div>
         </div>
       </nav>
     </main>
@@ -331,6 +387,47 @@ function shipPath(fromX: number, fromY: number, outward: number): ShipVars {
     const b = 2 * (1 - eased) * eased;
     vars[`--x${i}`] = `${a * fromX + b * controlX}px`;
     vars[`--y${i}`] = `${a * fromY + b * controlY}px`;
+  });
+  return vars;
+}
+
+// The rocket flies straight down, then swoops around a curve at the end
+// so it glides into its parking spot sideways (nose pointing right).
+// Returns 8 snapshots: where it is, which way it points, and how big it is.
+const ROCKET_STOPS = [0, 0.14, 0.28, 0.42, 0.56, 0.7, 0.85, 1];
+const SWOOP = 70;
+
+function rocketPath(fromX: number, fromY: number): ShipVars {
+  const turnX = -SWOOP;
+  const turnY = -SWOOP;
+  const straight = Math.hypot(turnX - fromX, turnY - fromY);
+  const arc = (Math.PI / 2) * SWOOP;
+  const total = straight + arc;
+  const straightAngle = (Math.atan2(turnY - fromY, turnX - fromX) * 180) / Math.PI;
+  const vars: ShipVars = {};
+
+  ROCKET_STOPS.forEach((t, i) => {
+    const eased = -(Math.cos(Math.PI * t) - 1) / 2;
+    const d = eased * total;
+    let x: number;
+    let y: number;
+    let angle: number;
+    if (d <= straight) {
+      const k = straight === 0 ? 1 : d / straight;
+      x = fromX + (turnX - fromX) * k;
+      y = fromY + (turnY - fromY) * k;
+      angle = straightAngle;
+    } else {
+      // Quarter circle around (0, -SWOOP): from straight down to heading right
+      const phi = Math.PI - (d - straight) / SWOOP;
+      x = SWOOP * Math.cos(phi);
+      y = -SWOOP + SWOOP * Math.sin(phi);
+      angle = (Math.atan2(-Math.cos(phi), Math.sin(phi)) * 180) / Math.PI;
+    }
+    vars[`--rx${i}`] = `${x}px`;
+    vars[`--ry${i}`] = `${y}px`;
+    vars[`--rr${i}`] = `${angle}deg`;
+    vars[`--rs${i}`] = `${0.15 + 0.85 * eased}`;
   });
   return vars;
 }

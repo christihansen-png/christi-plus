@@ -1,5 +1,0 @@
-import ComingSoon from "@/components/ComingSoon";
-
-export default function SignInPage() {
-  return <ComingSoon title="Sign in" ship="🛸" />;
-}

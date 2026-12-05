@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Show, UserButton } from "@clerk/nextjs";
 
 function Header() {
   const pathname = usePathname();
@@ -25,9 +26,20 @@ function Header() {
         </span>
       </Link>
 
-      <div className="flex space-x-2">
+      <div className="flex items-center space-x-3">
         {/* Genre dropdown goes here later */}
         {/* Search goes here later */}
+        <Show when="signed-out">
+          <Link
+            href="/signin"
+            className="rounded-full border border-glam-pink/70 px-4 py-1.5 text-sm font-semibold text-glam-pink transition hover:bg-glam-pink/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-glam-gold focus-visible:ring-offset-4 focus-visible:ring-offset-glam-space"
+          >
+            Sign in
+          </Link>
+        </Show>
+        <Show when="signed-in">
+          <UserButton />
+        </Show>
       </div>
     </header>
   );

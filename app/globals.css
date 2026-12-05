@@ -123,15 +123,61 @@
   100% { transform: scale(1); }
 }
 
+/* Shiny white sparkles: pop, spin a little, and fade */
+.sparkle,
+.plus-flash,
+.glint,
+.fairy-dust {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 .sparkle {
   opacity: 0;
-  animation: sparkle-pop 1.1s ease-out forwards;
+  animation: sparkle-pop 1.4s ease-out forwards;
 }
 
 @keyframes sparkle-pop {
-  0% { opacity: 0; }
-  30% { opacity: 1; }
-  100% { opacity: 0; }
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  30% { opacity: 1; transform: scale(1.25) rotate(20deg); }
+  55% { opacity: 0.85; transform: scale(0.9) rotate(30deg); }
+  100% { opacity: 0; transform: scale(0.4) rotate(45deg); }
+}
+
+/* A soft white flash behind the + when the butterfly lands */
+.plus-flash {
+  opacity: 0;
+  animation: plus-flash 0.9s ease-out forwards;
+}
+
+@keyframes plus-flash {
+  0% { opacity: 0.85; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+/* Little glints that keep twinkling on the + */
+.glint {
+  opacity: 0;
+  animation: glint 2.4s ease-in-out 1.2s infinite;
+}
+
+@keyframes glint {
+  0%, 60%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  75% { opacity: 1; transform: scale(1.1) rotate(25deg); }
+}
+
+/* Fairy dust: twinkles, drifts down, shrinks and fades */
+.fairy-dust {
+  animation-name: fairy-dust;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes fairy-dust {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  25% { opacity: 0.4; }
+  45% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(16px) scale(0.2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,7 +185,10 @@
   .wings-flap,
   .wings-rest,
   .plus-twinkle,
-  .sparkle {
+  .sparkle,
+  .plus-flash,
+  .glint,
+  .fairy-dust {
     animation: none;
   }
 }
@@ -147,7 +196,7 @@
 /* ---------- Spaceships fly out from behind the logo ---------- */
 
 .ship-curve,
-.ship-straight {
+.ship-rocket {
   opacity: 0;
   animation-duration: 2.8s;
   animation-timing-function: linear;
@@ -158,8 +207,8 @@
   animation-name: ship-curve;
 }
 
-.ship-straight {
-  animation-name: ship-straight;
+.ship-rocket {
+  animation-name: ship-rocket;
 }
 
 /* Saucers: swing out to the side on a curve */
@@ -172,19 +221,61 @@
   100% { opacity: 1; transform: translate(0, 0) scale(1); }
 }
 
-/* Rocket: straight down, nose first, then turns level when it parks */
-@keyframes ship-straight {
-  0% { opacity: 0; transform: translate(var(--x0), var(--y0)) rotate(90deg) scale(0.15); }
-  12% { opacity: 1; }
-  25% { transform: translate(var(--x1), var(--y1)) rotate(90deg) scale(0.4); }
-  50% { transform: translate(var(--x2), var(--y2)) rotate(90deg) scale(0.7); }
-  75% { transform: translate(var(--x3), var(--y3)) rotate(90deg) scale(0.9); }
-  100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+/* Rocket: straight down nose first, then swoops around a curve
+   and glides into its spot sideways (points come from rocketPath) */
+@keyframes ship-rocket {
+  0% { opacity: 0; transform: translate(var(--rx0), var(--ry0)) rotate(var(--rr0)) scale(var(--rs0)); }
+  10% { opacity: 1; }
+  14% { transform: translate(var(--rx1), var(--ry1)) rotate(var(--rr1)) scale(var(--rs1)); }
+  28% { transform: translate(var(--rx2), var(--ry2)) rotate(var(--rr2)) scale(var(--rs2)); }
+  42% { transform: translate(var(--rx3), var(--ry3)) rotate(var(--rr3)) scale(var(--rs3)); }
+  56% { transform: translate(var(--rx4), var(--ry4)) rotate(var(--rr4)) scale(var(--rs4)); }
+  70% { transform: translate(var(--rx5), var(--ry5)) rotate(var(--rr5)) scale(var(--rs5)); }
+  85% { transform: translate(var(--rx6), var(--ry6)) rotate(var(--rr6)) scale(var(--rs6)); }
+  100% { opacity: 1; transform: translate(var(--rx7), var(--ry7)) rotate(var(--rr7)) scale(var(--rs7)); }
+}
+
+/* Wobble while flying, calming down as they park */
+.ship-wobble,
+.rocket-wobble {
+  animation-duration: 2.8s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.ship-wobble {
+  animation-name: ship-wobble;
+}
+
+.rocket-wobble {
+  animation-name: rocket-wobble;
+}
+
+@keyframes ship-wobble {
+  0% { transform: rotate(-10deg); }
+  14% { transform: rotate(10deg); }
+  28% { transform: rotate(-8deg); }
+  42% { transform: rotate(7deg); }
+  56% { transform: rotate(-5deg); }
+  70% { transform: rotate(3deg); }
+  85% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes rocket-wobble {
+  0% { transform: rotate(-4deg); }
+  20% { transform: rotate(4deg); }
+  40% { transform: rotate(-3deg); }
+  60% { transform: rotate(2deg); }
+  80% { transform: rotate(-1deg); }
+  100% { transform: rotate(0deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ship-curve,
-  .ship-straight {
+  .ship-rocket,
+  .ship-wobble,
+  .rocket-wobble {
     animation: none;
     opacity: 1;
   }
