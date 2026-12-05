@@ -74,3 +74,118 @@
     scrollbar-width: none;
   }
 }
+
+/* ---------- Welcome screen ---------- */
+
+.star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0.2;
+  animation-name: star-twinkle;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+.wings-flap,
+.wings-rest {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.wings-flap {
+  animation: wing-flap 0.28s ease-in-out infinite alternate;
+}
+
+.wings-rest {
+  animation: wing-flap 1.2s ease-in-out 2 alternate;
+}
+
+@keyframes wing-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.35); }
+}
+
+.plus-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plus-twinkle 0.9s ease-out;
+}
+
+@keyframes plus-twinkle {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.sparkle {
+  opacity: 0;
+  animation: sparkle-pop 1.1s ease-out forwards;
+}
+
+@keyframes sparkle-pop {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .wings-flap,
+  .wings-rest,
+  .plus-twinkle,
+  .sparkle {
+    animation: none;
+  }
+}
+
+/* ---------- Spaceships fly out from behind the logo ---------- */
+
+.ship-curve,
+.ship-straight {
+  opacity: 0;
+  animation-duration: 2.8s;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.ship-curve {
+  animation-name: ship-curve;
+}
+
+.ship-straight {
+  animation-name: ship-straight;
+}
+
+/* Saucers: swing out to the side on a curve */
+@keyframes ship-curve {
+  0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(0.15); }
+  12% { opacity: 1; }
+  25% { transform: translate(var(--x1), var(--y1)) scale(0.4); }
+  50% { transform: translate(var(--x2), var(--y2)) scale(0.7); }
+  75% { transform: translate(var(--x3), var(--y3)) scale(0.9); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+/* Rocket: straight down, nose first, then turns level when it parks */
+@keyframes ship-straight {
+  0% { opacity: 0; transform: translate(var(--x0), var(--y0)) rotate(90deg) scale(0.15); }
+  12% { opacity: 1; }
+  25% { transform: translate(var(--x1), var(--y1)) rotate(90deg) scale(0.4); }
+  50% { transform: translate(var(--x2), var(--y2)) rotate(90deg) scale(0.7); }
+  75% { transform: translate(var(--x3), var(--y3)) rotate(90deg) scale(0.9); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ship-curve,
+  .ship-straight {
+    animation: none;
+    opacity: 1;
+  }
+}
