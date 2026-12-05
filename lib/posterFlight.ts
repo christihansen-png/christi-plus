@@ -129,7 +129,7 @@ export async function launchPosterFlight({ card, poster, bigSrc, movieId, naviga
         { transform: "scale(1)", filter: "brightness(1)" },
         { transform: "scale(0.78)", filter: "brightness(1.4)" },
       ],
-      { duration: 220, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" }
+      { duration: 150, easing: "cubic-bezier(.55,0,.75,.2)", fill: "forwards" }
     ).finished;
 
     // 2. Make a copy of the poster that floats above everything
@@ -169,17 +169,17 @@ export async function launchPosterFlight({ card, poster, bigSrc, movieId, naviga
       width: `${window.innerWidth}px`,
       height: `${window.innerHeight}px`,
     };
-    dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: "forwards" });
+    dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, fill: "forwards" });
     await img.animate(
       [
         { ...boxOf(from), borderRadius: "8px" },
         { ...full, borderRadius: "0px" },
       ],
-      { duration: 700, easing: "cubic-bezier(.8,0,.15,1)", fill: "forwards" }
+      { duration: 450, easing: "cubic-bezier(.8,0,.15,1)", fill: "forwards" }
     ).finished;
 
     flash.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { opacity: 0 }], {
-      duration: 600,
+      duration: 400,
       easing: "ease-out",
     });
 
@@ -194,7 +194,7 @@ export async function launchPosterFlight({ card, poster, bigSrc, movieId, naviga
     layer.append(loadingText);
     const showText = setTimeout(() => loadingText.classList.add("show"), 1200);
 
-    [target] = await Promise.all([findTarget(movieId, 20000), wait(250)]);
+    [target] = await Promise.all([findTarget(movieId, 20000), wait(80)]);
 
     clearTimeout(showText);
     loadingText.remove();
@@ -211,13 +211,13 @@ export async function launchPosterFlight({ card, poster, bigSrc, movieId, naviga
     const to = target.getBoundingClientRect();
 
     // 4. Shrink back down and land in the poster spot (with a little bounce)
-    dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease-in", fill: "forwards" });
+    dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: "ease-in", fill: "forwards" });
     await img.animate(
       [
         { ...full, borderRadius: "0px" },
         { ...boxOf(to), borderRadius: "14px" },
       ],
-      { duration: 850, easing: "cubic-bezier(.3,1.25,.4,1)", fill: "forwards" }
+      { duration: 580, easing: "cubic-bezier(.3,1.25,.4,1)", fill: "forwards" }
     ).finished;
 
     target.style.opacity = "1";

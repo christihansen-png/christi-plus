@@ -17,8 +17,16 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://christi-plus.vercel.app"),
   title: "Christi+",
   description: "A Galaxy Glam streaming app built by Christi Hansen Moore | Beautiful You Web Studio",
+  openGraph: {
+    title: "Christi+",
+    description: "A Galaxy Glam streaming app built by Christi Hansen Moore",
+    url: "https://christi-plus.vercel.app",
+    siteName: "Christi+",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

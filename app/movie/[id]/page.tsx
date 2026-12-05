@@ -41,7 +41,7 @@ export default async function MoviePage({ params }: Props) {
   return (
     <main className="relative min-h-screen pb-16">
       {/* Big background picture */}
-      <div className="absolute inset-x-0 top-0 h-[75vh] overflow-hidden">
+      <div className="absolute inset-x-0 top-[56px] sm:top-[68px] h-[75vh] overflow-hidden">
         {movie.backdrop_path && (
           <Image
             src={getImagePath(movie.backdrop_path, "w1280")}

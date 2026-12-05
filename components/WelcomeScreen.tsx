@@ -284,7 +284,7 @@ export default function WelcomeScreen() {
           fontFamily="Georgia, serif"
           fontWeight="bold"
           fontSize={PLUS_SIZE}
-          fill="#F2C94C"
+          fill="#ffffff"
           opacity={measured ? 1 : 0}
           className={twinkling ? "plus-twinkle" : ""}
           filter={twinkling ? "url(#plus-glow)" : undefined}
